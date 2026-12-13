@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Warehouse Path Finder — Simulasi AI Intelligent Search</title>
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Topbar Mobile -->
+    <header class="mobile-topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button id="mobileMenuBtn" class="btn btn-sm" type="button" aria-label="Buka menu navigasi">
+          &#9776; Menu
+        </button>
+        <strong style="font-size:13px;letter-spacing:0.03em;">SMART WAREHOUSE PATH FINDER</strong>
+      </div>
+      <span id="mobileActiveAlgoBadge" class="badge badge-cyan">A*</span>
+    </header>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- Sidebar Minimalis -->
+    <aside id="sidebar" class="sidebar" aria-label="Navigasi Utama">
+      <div class="sidebar-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            <path d="M6.5 10v7.5H14" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Smart Warehouse</div>
+          <div class="brand-subtitle">Path Finder &bull; AI Search</div>
+        </div>
+      </div>
+
+      <div class="nav-section-label">Menu Utama</div>
+      <ul class="nav-list">
+        <li>
+          <button class="nav-item-btn is-active" data-view="dashboard" type="button">
+            <span>Dashboard</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item-btn" data-view="simulation" type="button">
+            <span>Simulasi Gudang</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item-btn" data-view="comparison" type="button">
+            <span>Perbandingan Algoritma</span>
+          </button>
+        </li>
+        <li>
+          <button class="nav-item-btn" data-view="documentation" type="button">
+            <span>Dokumentasi</span>
+          </button>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <strong>Proyek UAS Kecerdasan Buatan</strong>
+        <span>Simulasi Intelligent Search (A*, BFS, Greedy BFS) tanpa backend eksternal.</span>
+      </div>
+    </aside>
+
+    <!-- Konten Utama -->
+    <main class="main-content">
+      <!-- 1. DASHBOARD -->
+      <section id="view-dashboard" class="view-section is-active">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Dashboard Analisis</h1>
+            <p class="page-subtitle">
+              Ringkasan performa simulasi terbaru dan konfigurasi gudang aktif berbasis eksekusi algoritma nyata.
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="dashGoSimBtn" class="btn btn-primary" type="button">Buka Simulasi Gudang</button>
+            <button id="dashRunCompareBtn" class="btn" type="button">Bandingkan 3 Algoritma</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">
+              <span>Algoritma Aktif</span>
+              <span id="dashStatusBadge" class="badge badge-neutral">Belum Dijalankan</span>
+            </div>
+            <div id="dashAlgoName" class="stat-value is-cyan">A* Search</div>
+            <div id="dashAlgoFormula" class="stat-sub">f(n) = g(n) + h(n) &bull; Manhattan</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label"><span>Node Dikunjungi / Dieksplorasi</span></div>
+            <div id="dashVisitedExplored" class="stat-value">0 / 0</div>
+            <div class="stat-sub">Dikunjungi (open/discovered) vs dieksplorasi (expanded)</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label"><span>Total Langkah / Panjang Jalur</span></div>
+            <div id="dashStepsLength" class="stat-value">0 / 0</div>
+            <div class="stat-sub">Jumlah perpindahan robot dan total sel lintasan</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label"><span>Waktu Eksekusi</span></div>
+            <div id="dashExecTime" class="stat-value">0.000 ms</div>
+            <div id="dashGridSummary" class="stat-sub">Grid 15&times;15 &bull; 0 obstacle</div>
+          </div>
+        </div>
+
+        <div class="dashboard-split">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Riwayat Eksekusi Simulasi (Sesi Ini)</h2>
+              <span class="card-caption">Data riil dari algoritma yang dijalankan</span>
+            </div>
+            <div id="dashHistoryContainer" class="table-wrap">
+              <div class="empty-state">
+                Belum ada simulasi dijalankan. Jalankan pencarian di menu <strong>Simulasi Gudang</strong> atau
+                <strong>Perbandingan Algoritma</strong> untuk melihat metrik aktual.
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Status Konfigurasi Gudang</h2>
+              <span id="dashMapValidityBadge" class="badge badge-success">Valid</span>
+            </div>
+            <div id="dashMapDetails" style="display:flex;flex-direction:column;gap:10px;font-size:13px;color:var(--text-secondary);">
+              <div>Ukuran Grid: <strong id="dashDimText" style="color:var(--text-primary);font-family:var(--font-mono);">15 &times; 15</strong></div>
+              <div>Titik Awal (Start): <strong id="dashStartText" style="color:var(--color-start);font-family:var(--font-mono);">(1, 1)</strong></div>
+              <div>Titik Tujuan (Goal): <strong id="dashGoalText" style="color:var(--color-goal);font-family:var(--font-mono);">(13, 13)</strong></div>
+              <div>Jumlah Rak / Obstacle: <strong id="dashObsText" style="color:var(--text-primary);font-family:var(--font-mono);">0 sel</strong></div>
+              <div style="padding-top:8px;border-top:1px solid var(--border-subtle);">
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Uji Cepat Skenario Akademis:</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;" id="dashQuickScenarios"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. WAREHOUSE SIMULATION -->
+      <section id="view-simulation" class="view-section">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Simulasi Gudang (Top-Down View)</h1>
+            <p class="page-subtitle">
+              Atur peta rak barang, tentukan posisi Start &amp; Goal, lalu jalankan pencarian jalur robot otonom.
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <select id="scenarioSelect" class="select-input" style="width:auto;min-width:230px;" aria-label="Pilih skenario pengujian">
+              <option value="">-- Pilih Skenario Pengujian --</option>
+            </select>
+            <button id="goCompareFromSimBtn" class="btn" type="button">Bandingkan Semua di Peta Ini</button>
+          </div>
+        </div>
+
+        <!-- Banner Validasi / Informasi -->
+        <div id="simAlertBanner" class="alert-banner" role="alert">
+          <strong id="simAlertTitle">Validasi:</strong>
+          <span id="simAlertMessage"></span>
+        </div>
+
+        <!-- Strip Metrik Real-Time -->
+        <div class="sim-metrics-strip">
+          <div class="mini-metric">
+            <div class="mini-metric-label">Algoritma</div>
+            <div id="simMetricAlgo" class="mini-metric-val" style="color:var(--accent-cyan);">A* Search</div>
+          </div>
+          <div class="mini-metric">
+            <div class="mini-metric-label">Dikunjungi</div>
+            <div id="simMetricVisited" class="mini-metric-val">0</div>
+          </div>
+          <div class="mini-metric">
+            <div class="mini-metric-label">Dieksplorasi</div>
+            <div id="simMetricExplored" class="mini-metric-val">0</div>
+          </div>
+          <div class="mini-metric">
+            <div class="mini-metric-label">Total Langkah</div>
+            <div id="simMetricSteps" class="mini-metric-val">0</div>
+          </div>
+          <div class="mini-metric">
+            <div class="mini-metric-label">Panjang Jalur</div>
+            <div id="simMetricLength" class="mini-metric-val">0</div>
+          </div>
+          <div class="mini-metric">
+            <div class="mini-metric-label">Waktu (ms)</div>
+            <div id="simMetricTime" class="mini-metric-val">0.000</div>
+          </div>
+        </div>
+
+        <div class="simulation-layout">
+          <!-- Area Canvas Utama -->
+          <div class="simulation-stage">
+            <div class="canvas-toolbar">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span id="simStatusBadge" class="badge badge-neutral">Siap Dijalankan</span>
+                <span id="simStepProgressText" style="font-size:12px;color:var(--text-muted);font-family:var(--font-mono);"></span>
+              </div>
+              <div class="coord-readout" id="hoverCoordReadout">Sel: (-, -)</div>
+            </div>
+
+            <div class="canvas-wrapper">
+              <canvas id="warehouseCanvas"></canvas>
+            </div>
+
+            <div class="canvas-footer">
+              <div class="legend-list">
+                <span class="legend-item"><span class="legend-swatch" style="background:#10b981;"></span>Start (S)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b;"></span>Goal (G)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#334155;"></span>Rak / Obstacle</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:rgba(56,189,248,0.28);"></span>Dikunjungi</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:rgba(99,102,241,0.42);"></span>Dieksplorasi</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#22d3ee;"></span>Jalur Terpilih</span>
+              </div>
+              <span>Klik atau seret pada grid untuk mengedit peta</span>
+            </div>
+          </div>
+
+          <!-- Panel Kontrol Samping -->
+          <aside class="simulation-controls">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">1. Editor Peta Gudang</h2>
+              </div>
+              <div class="tool-grid" style="margin-bottom:12px;">
+                <button class="tool-btn is-active" data-tool="obstacle" type="button">
+                  <span class="tool-dot" style="background:#475569;"></span>Tambah Rak
+                </button>
+                <button class="tool-btn" data-tool="erase" type="button">
+                  <span class="tool-dot" style="background:#0d1117;border:1px solid #475569;"></span>Hapus Rak
+                </button>
+                <button class="tool-btn" data-tool="start" type="button">
+                  <span class="tool-dot" style="background:#10b981;"></span>Set Start
+                </button>
+                <button class="tool-btn" data-tool="goal" type="button">
+                  <span class="tool-dot" style="background:#f59e0b;"></span>Set Goal
+                </button>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="gridSizeSelect">
+                  <span>Ukuran Grid Gudang</span>
+                  <span style="font-family:var(--font-mono);color:var(--text-muted);">Min 10&times;10</span>
+                </label>
+                <select id="gridSizeSelect" class="select-input">
+                  <option value="10">10 &times; 10 (Kompak)</option>
+                  <option value="15" selected>15 &times; 15 (Standar)</option>
+                  <option value="20">20 &times; 20 (Menengah)</option>
+                  <option value="25">25 &times; 25 (Besar)</option>
+                </select>
+              </div>
+
+              <div class="btn-grid-2">
+                <button id="randomWarehouseBtn" class="btn btn-sm" type="button">Random Warehouse</button>
+                <button id="clearObstaclesBtn" class="btn btn-sm" type="button">Bersihkan Rak</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">2. Algoritma Pencarian AI</h2>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="algoSelect">Pilih Algoritma</label>
+                <select id="algoSelect" class="select-input">
+                  <option value="astar">A* Search (Heuristik Manhattan)</option>
+                  <option value="bfs">Breadth-First Search (BFS)</option>
+                  <option value="greedy">Greedy Best-First Search</option>
+                </select>
+              </div>
+              <div id="algoHintBox" style="font-size:12px;color:var(--text-secondary);background:var(--bg-panel);padding:9px 11px;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);">
+                A* menggabungkan biaya aktual g(n) dan estimasi heuristik h(n) sehingga menjamin jalur optimal pada bobot seragam.
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">3. Kontrol Simulasi</h2>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="speedRange">
+                  <span>Kecepatan Visualisasi</span>
+                  <span id="speedValueLabel" style="font-family:var(--font-mono);color:var(--accent-cyan);">Sedang</span>
+                </label>
+                <input id="speedRange" class="range-input" type="range" min="1" max="5" value="3" />
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <button id="startSimBtn" class="btn btn-primary btn-block" type="button">
+                  Jalankan Simulasi
+                </button>
+                <div class="btn-grid-2">
+                  <button id="stepSimBtn" class="btn btn-sm" type="button">Langkah demi Langkah</button>
+                  <button id="pauseSimBtn" class="btn btn-sm" type="button" disabled>Jeda</button>
+                </div>
+                <button id="resetSimBtn" class="btn btn-danger btn-sm btn-block" type="button">
+                  Reset Simulasi
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 3. ALGORITHM COMPARISON -->
+      <section id="view-comparison" class="view-section">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Perbandingan Performa Algoritma</h1>
+            <p class="page-subtitle">
+              Menjalankan A* Search, Breadth-First Search (BFS), dan Greedy Best-First Search pada konfigurasi peta gudang yang sama.
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="runComparisonBtn" class="btn btn-primary" type="button">Jalankan Perbandingan Sekarang</button>
+          </div>
+        </div>
+
+        <div id="cmpAlertBanner" class="alert-banner" role="alert">
+          <strong>Validasi Peta:</strong>
+          <span id="cmpAlertMessage"></span>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-header">
+            <h2 class="card-title">Tabel Hasil Perbandingan (Peta Aktif)</h2>
+            <span id="cmpMapMeta" class="card-caption">Grid 15&times;15</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Algoritma</th>
+                  <th>Status</th>
+                  <th class="num">Node Dikunjungi</th>
+                  <th class="num">Node Dieksplorasi</th>
+                  <th class="num">Total Langkah</th>
+                  <th class="num">Panjang Jalur</th>
+                  <th class="num">Waktu (ms)</th>
+                  <th>Jaminan Optimal</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="comparisonTableBody">
+                <tr>
+                  <td colspan="9" class="empty-state">
+                    Klik tombol <strong>Jalankan Perbandingan Sekarang</strong> untuk menguji ketiga algoritma pada peta aktif.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="cmpInsightBox" class="card" style="margin-bottom:18px;display:none;">
+          <div class="card-header">
+            <h2 class="card-title">Analisis Akademis Hasil Eksekusi</h2>
+            <span class="badge badge-cyan">Berdasarkan Data Aktual</span>
+          </div>
+          <p id="cmpInsightText" style="margin:0;color:var(--text-secondary);font-size:13.5px;"></p>
+        </div>
+
+        <div class="charts-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Perbandingan Node Dikunjungi vs Dieksplorasi</h2>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="nodesChartCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Perbandingan Total Langkah &amp; Waktu Eksekusi</h2>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="stepsTimeChartCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. DOCUMENTATION -->
+      <section id="view-documentation" class="view-section">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Dokumentasi &amp; Landasan Teori</h1>
+            <p class="page-subtitle">
+              Penjelasan konsep Intelligent Search, fungsi heuristik, perilaku algoritma, dan panduan penggunaan aplikasi.
+            </p>
+          </div>
+        </div>
+
+        <div class="docs-grid">
+          <article class="card doc-block docs-full">
+            <h3>Konsep Smart Warehouse &amp; Intelligent Search</h3>
+            <p>
+              Dalam sistem gudang modern (<em>automated warehouse</em>), robot otonom (AGV) harus berpindah dari titik awal
+              (<strong>Start</strong>) menuju titik pengambilan/pengantaran barang (<strong>Goal</strong>) melewati lorong gudang
+              sambil menghindari rak barang (<strong>Obstacle</strong>). Lingkungan gudang dimodelkan sebagai grid 2D berdimensi
+              minimal 10&times;10 dengan pergerakan ortogonal 4 arah (Atas, Kanan, Bawah, Kiri) dan biaya seragam sebesar
+              <strong>1 satuan per langkah</strong>.
+            </p>
+            <div class="formula-box">
+              Heuristik Manhattan Distance: h(n) = |baris_n - baris_goal| + |kolom_n - kolom_goal|
+            </div>
+            <p>
+              Manhattan Distance dipilih karena pergerakan robot hanya bersifat ortogonal (horizontal/vertikal, tanpa diagonal),
+              sehingga nilai estimasi tidak pernah melebihi jarak sebenarnya (<em>admissible</em>) dan memenuhi pertidaksamaan segitiga (<em>consistent</em>).
+            </p>
+          </article>
+
+          <article class="card doc-block">
+            <h3>1. A* Search (A-Star)</h3>
+            <p>
+              Algoritma <em>Informed Search</em> yang mengevaluasi setiap node menggunakan fungsi evaluasi total:
+            </p>
+            <div class="formula-box">f(n) = g(n) + h(n)</div>
+            <ul>
+              <li><strong>g(n)</strong>: biaya aktual dari titik Start menuju node <em>n</em>.</li>
+              <li><strong>h(n)</strong>: estimasi heuristik Manhattan dari node <em>n</em> ke Goal.</li>
+              <li><strong>Optimalitas</strong>: Dijamin menemukan jalur terpendek selama heuristik bersifat <em>admissible</em>.</li>
+              <li><strong>Efisiensi</strong>: Mengeksplorasi lebih sedikit node dibanding BFS karena terarah oleh heuristik.</li>
+            </ul>
+          </article>
+
+          <article class="card doc-block">
+            <h3>2. Breadth-First Search (BFS)</h3>
+            <p>
+              Algoritma <em>Uninformed Search</em> yang menjelajahi ruang pencarian secara melebar lapis demi lapis menggunakan struktur antrean <strong>FIFO</strong>.
+            </p>
+            <div class="formula-box">Ekspansi berdasarkan kedalaman level (depth d = 0, 1, 2, ...)</div>
+            <ul>
+              <li>Tidak menggunakan informasi heuristik tujuan.</li>
+              <li><strong>Optimalitas</strong>: Dijamin menemukan jalur dengan jumlah langkah minimum pada grid tanpa bobot.</li>
+              <li><strong>Kelemahan</strong>: Menyebar ke segala arah sehingga jumlah node dikunjungi dan dieksplorasi relatif besar.</li>
+            </ul>
+          </article>
+
+          <article class="card doc-block">
+            <h3>3. Greedy Best-First Search</h3>
+            <p>
+              Algoritma <em>Informed Search</em> yang hanya memprioritaskan kedekatan estimasi ke tujuan menggunakan Priority Queue (Min-Heap):
+            </p>
+            <div class="formula-box">f(n) = h(n)</div>
+            <ul>
+              <li>Mengabaikan biaya perjalanan yang sudah ditempuh <em>g(n)</em>.</li>
+              <li>Cenderung sangat cepat pada peta terbuka karena langsung menuju arah Goal.</li>
+              <li><strong>Optimalitas</strong>: <strong>Tidak dijamin optimal</strong>. Pada rintangan konkaf (bentuk-U), Greedy dapat terjebak dan menghasilkan jalur yang lebih panjang.</li>
+            </ul>
+          </article>
+
+          <article class="card doc-block">
+            <h3>Definisi Metrik Analisis</h3>
+            <ul>
+              <li><strong>Node Dikunjungi (Visited)</strong>: Total sel unik yang pernah ditemukan dan dimasukkan ke dalam antrean pencarian (<em>frontier / open set</em>).</li>
+              <li><strong>Node Dieksplorasi (Explored)</strong>: Total sel unik yang telah dikeluarkan dari antrean untuk dievaluasi tetangganya (<em>expanded / closed set</em>).</li>
+              <li><strong>Total Langkah</strong>: Jumlah perpindahan robot dari Start hingga Goal (<code>Panjang Jalur - 1</code>).</li>
+              <li><strong>Panjang Jalur</strong>: Total sel yang membentuk lintasan akhir termasuk titik Start dan Goal.</li>
+              <li><strong>Waktu Eksekusi (ms)</strong>: Durasi komputasi murni algoritma menggunakan <code>performance.now()</code>.</li>
+            </ul>
+          </article>
+
+          <article class="card doc-block docs-full">
+            <h3>Panduan Penggunaan &amp; 5 Skenario Pengujian</h3>
+            <ol>
+              <li>Buka menu <strong>Simulasi Gudang</strong>, pilih ukuran grid (minimal 10&times;10) atau muat salah satu dari 5 skenario uji bawaan.</li>
+              <li>Gunakan alat <em>Tambah Rak</em>, <em>Hapus Rak</em>, <em>Set Start</em>, atau <em>Set Goal</em> untuk mengedit peta. Sistem otomatis mencegah penempatan Start/Goal di atas obstacle.</li>
+              <li>Pilih algoritma (<strong>A*</strong>, <strong>BFS</strong>, atau <strong>Greedy BFS</strong>) lalu klik <strong>Jalankan Simulasi</strong> atau <strong>Langkah demi Langkah</strong> untuk mengamati proses ekspansi node dan animasi robot.</li>
+              <li>Buka menu <strong>Perbandingan Algoritma</strong> untuk menjalankan ketiga algoritma pada peta yang sama dan menganalisis tabel serta grafik performanya.</li>
+            </ol>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Skrip Inti & Algoritma (urutan deterministik, tanpa ES module agar berjalan langsung via file:// maupun http) -->
+  <script src="js/algorithms/priorityQueue.js"></script>
+  <script src="js/core/gridModel.js"></script>
+  <script src="js/core/scenarios.js"></script>
+  <script src="js/algorithms/astar.js"></script>
+  <script src="js/algorithms/bfs.js"></script>
+  <script src="js/algorithms/greedy.js"></script>
+  <script src="js/algorithms/index.js"></script>
+
+  <!-- Renderer & Kontroler UI -->
+  <script src="js/ui/warehouseRenderer.js"></script>
+  <script src="js/ui/comparisonChart.js"></script>
+  <script src="js/ui/app.js"></script>
+</body>
+</html>
